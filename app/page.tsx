@@ -13,7 +13,8 @@ import {
 } from "lucide-react";
 
 type Plan = { id: string; name: string; description: string | null; duration_days: number; price: number; is_active: boolean };
-type Member = { id: string | number; name: string; phone: string; email: string; plan: string; joined: string; expiry: string; amount: number; status: "Active" | "Expiring" | "Expired" | "Pending"; initials: string };\ntype AttendanceRecord = { id: string; member_id: string; check_in_at: string; check_out_at: string | null; method: string; member: { id: string; full_name: string; member_code: string; phone: string | null } | null };
+type Member = { id: string | number; name: string; phone: string; email: string; plan: string; joined: string; expiry: string; amount: number; status: "Active" | "Expiring" | "Expired" | "Pending"; initials: string };
+type AttendanceRecord = { id: string; member_id: string; check_in_at: string; check_out_at: string | null; method: string; member: { id: string; full_name: string; member_code: string; phone: string | null } | null };
 const initialMembers: Member[] = [
   { id: 1, name: "Aarav Sharma", phone: "+91 98765 43210", email: "aarav.sharma@email.com", plan: "Premium · 3 months", joined: "08 Sep 2026", expiry: "08 Dec 2026", amount: 4500, status: "Expiring", initials: "AS" },
   { id: 2, name: "Priya Verma", phone: "+91 98765 43211", email: "priya.verma@email.com", plan: "Standard · 1 month", joined: "09 Nov 2026", expiry: "09 Dec 2026", amount: 1200, status: "Expiring", initials: "PV" },

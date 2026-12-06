@@ -35,6 +35,15 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
+  const [countResult, insideResult] = await Promise.all([
+    supabase.from("attendance_records").select("id", { count: "exact", head: true })
+      .eq("gym_id", context.gymId).gte("check_in_at", start).lt("check_in_at", end),
+    supabase.from("attendance_records").select("id", { count: "exact", head: true })
+      .eq("gym_id", context.gymId).gte("check_in_at", start).lt("check_in_at", end).is("check_out_at", null),
+  ]);
+  if (countResult.error) return NextResponse.json({ error: countResult.error.message }, { status: 400 });
+  if (insideResult.error) return NextResponse.json({ error: insideResult.error.message }, { status: 400 });
+
   const memberIds = [...new Set((records ?? []).map((record) => record.member_id))];
   let memberMap = new Map<string, { full_name: string; member_code: string; phone: string | null }>();
   if (memberIds.length) {
@@ -102,6 +111,7 @@ export async function POST(request: Request) {
     .select("id")
     .eq("gym_id", context.gymId)
     .eq("member_id", memberId)
+    .gte("check_in_at", new Date(`${today}T00:00:00+05:30`).toISOString())
     .is("check_out_at", null)
     .limit(1)
     .maybeSingle();

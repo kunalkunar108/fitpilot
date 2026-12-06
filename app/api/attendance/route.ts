@@ -123,3 +123,29 @@ export async function POST(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ record: { ...record, member: { id: member.id, full_name: member.full_name } } }, { status: 201 });
 }
+export async function PATCH(request: Request) {
+  const supabase = await createClient();
+  const context = await getGymContext(supabase);
+  if (!context.user) return NextResponse.json({ error: "Authentication required" }, { status: 401 });
+  if (!context.gymId) return NextResponse.json({ error: "Create a gym workspace first" }, { status: 409 });
+  if (!["owner", "staff", "trainer"].includes(context.role ?? "")) {
+    return NextResponse.json({ error: "You do not have permission to update attendance" }, { status: 403 });
+  }
+
+  const body = await request.json().catch(() => null);
+  const attendanceId = typeof body?.attendance_id === "string" ? body.attendance_id : "";
+  if (!attendanceId) return NextResponse.json({ error: "Attendance record is required" }, { status: 400 });
+
+  const { data, error } = await supabase
+    .from("attendance_records")
+    .update({ check_out_at: new Date().toISOString() })
+    .eq("id", attendanceId)
+    .eq("gym_id", context.gymId)
+    .is("check_out_at", null)
+    .select("id,member_id,check_in_at,check_out_at,method")
+    .maybeSingle();
+
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  if (!data) return NextResponse.json({ error: "Open attendance record not found" }, { status: 409 });
+  return NextResponse.json({ record: data });
+}

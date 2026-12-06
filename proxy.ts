@@ -11,39 +11,28 @@ export async function proxy(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
   if (!url || !key) return NextResponse.next();
 
-  const response = await updateSession(request);
-  const { createServerClient } = await import("@supabase/ssr");
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (cookiesToSet) => {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          request.cookies.set(name, value);
-          response.cookies.set(name, value, options);
-        });
-      },
-    },
-  });
-  const { data: { claims } } = await supabase.auth.getClaims();
+  // Refresh the session once per request; refreshing twice can invalidate token rotation.
+  const { response, hasSession } = await updateSession(request);
 
-  if (!claims && !isPublicRoute) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("next", pathname);
-    return NextResponse.redirect(loginUrl);
+  let redirectTo: URL | null = null;
+  if (!hasSession && !isPublicRoute) {
+    redirectTo = request.nextUrl.clone();
+    redirectTo.pathname = "/login";
+    redirectTo.search = "";
+    redirectTo.searchParams.set("next", pathname);
+  } else if (hasSession && (pathname === "/login" || pathname === "/signup")) {
+    redirectTo = request.nextUrl.clone();
+    redirectTo.pathname = "/onboarding";
+    redirectTo.search = "";
   }
 
-  if (claims && (pathname === "/login" || pathname === "/signup")) {
-    const onboardingUrl = request.nextUrl.clone();
-    onboardingUrl.pathname = "/onboarding";
-    onboardingUrl.search = "";
-    return NextResponse.redirect(onboardingUrl);
-  }
+  if (!redirectTo) return response;
 
-  return response;
+  const redirectResponse = NextResponse.redirect(redirectTo);
+  response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+  return redirectResponse;
 }
 
 export const config = {

@@ -40,9 +40,9 @@ function Status({ value }: { value: string }) {
   const styles: Record<string, string> = { Active: "bg-emerald-50 text-emerald-700", Paid: "bg-emerald-50 text-emerald-700", Expiring: "bg-amber-50 text-amber-700", Expired: "bg-rose-50 text-rose-700", Pending: "bg-slate-100 text-slate-600", Invited: "bg-blue-50 text-blue-700", Delivered: "bg-emerald-50 text-emerald-700", Scheduled: "bg-violet-50 text-violet-700", Failed: "bg-rose-50 text-rose-700" };
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${styles[value] || "bg-slate-100 text-slate-600"}`}>{value}</span>;
 }
-function Button({ children, onClick, variant = "primary", type = "button" }: { children: React.ReactNode; onClick?: () => void; variant?: "primary" | "secondary" | "ghost"; type?: "button" | "submit" }) {
+function Button({ children, onClick, variant = "primary", type = "button", disabled = false }: { children: React.ReactNode; onClick?: () => void; variant?: "primary" | "secondary" | "ghost"; type?: "button" | "submit"; disabled?: boolean }) {
   const cls = variant === "primary" ? "bg-[#6558e8] text-white hover:bg-[#5548d4]" : variant === "secondary" ? "border border-[#e7ebf1] bg-white text-[#536071] hover:bg-slate-50" : "text-[#7b8797] hover:bg-slate-100";
-  return <button type={type} onClick={onClick} className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition ${cls}`}>{children}</button>;
+  return <button type={type} onClick={onClick} disabled={disabled} className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition ${cls}`}>{children}</button>;
 }
 function Field({ label, placeholder, value, onChange, type = "text" }: { label: string; placeholder?: string; value?: string; onChange?: (v: string) => void; type?: string }) {
   return <label className="block"><span className="mb-1.5 block text-[11px] font-semibold text-[#667085]">{label}</span><input type={type} value={value} onChange={e => onChange?.(e.target.value)} placeholder={placeholder} className="h-10 w-full rounded-lg border border-[#e5e9f0] bg-white px-3 text-xs outline-none focus:border-[#a9a1ff] focus:ring-2 focus:ring-[#6558e8]/10" /></label>;

@@ -8,7 +8,7 @@
 
 ## Database
 The core schema is in `migrations/20261206081252_fitpilot_core_schema.sql`.
-The RLS performance cleanup is in `migrations/20261206101500_fitpilot_rls_policy_performance.sql`.
+The RLS performance cleanup is in `migrations/20261206101500_fitpilot_rls_policy_performance.sql`. Additional authorization hardening is in `migrations/20261206102000_fitpilot_security_hardening.sql`.
 
 The live project is in Mumbai (`ap-south-1`). Gym records are tenant-scoped by `gym_id`. The private helper functions validate gym roles without relying on user-editable auth metadata. Composite foreign keys prevent records in one gym from referencing another gym's members or plans.
 

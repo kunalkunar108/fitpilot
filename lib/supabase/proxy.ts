@@ -7,7 +7,7 @@ export async function updateSession(request: NextRequest) {
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
   if (!url || !key) {
-    return response;
+    return { response, hasSession: false };
   }
 
   const supabase = createServerClient(url, key, {
@@ -23,8 +23,6 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Refresh and validate the user's access token on every matched request.
-  await supabase.auth.getClaims();
-
-  return response;
+  const { data: { claims } } = await supabase.auth.getClaims();
+  return { response, hasSession: Boolean(claims) };
 }

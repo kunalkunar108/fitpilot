@@ -23,6 +23,6 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data: { claims } } = await supabase.auth.getClaims();
-  return { response, hasSession: Boolean(claims) };
+  const { data } = await supabase.auth.getClaims();
+  return { response, hasSession: Boolean(data?.claims) };
 }
